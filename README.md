@@ -125,6 +125,11 @@ through the full set of figures and tables:
    correlation and top-feature overlap.
 9. **`10_study_design_schematic.py`** — a schematic figure summarizing
    the overall data-compilation-to-benchmark pipeline.
+10. **`11_graphical_abstract_version1.py`** and
+    **`11b_graphical_abstract_version2.py`** — two alternative
+    illustrative summary-figure layouts for the dataset and benchmark,
+    built with matplotlib only (no retraining, no external inputs
+    beyond the summary numbers already produced above).
 
 `features_lib.py` and `label_lib.py` are shared helper modules
 (feature-engineering utilities and plot-label/formatting utilities,
