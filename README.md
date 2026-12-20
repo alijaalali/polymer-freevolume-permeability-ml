@@ -130,6 +130,17 @@ through the full set of figures and tables:
     illustrative summary-figure layouts for the dataset and benchmark,
     built with matplotlib only (no retraining, no external inputs
     beyond the summary numbers already produced above).
+11. **`12_cumulative_error_plot.py`** — cumulative-frequency-of-error
+    plot for three representative model families, pure post-processing
+    of the out-of-fold predictions already saved by `04_train_benchmark.py`.
+12. **`13_shap_interaction_heatmap.py`** — SHAP pairwise feature-
+    interaction-value heatmap for the top-10 features, CatBoost (the
+    one model family here with a native interaction decomposition).
+13. **`14_physics_baseline.py`** — a literature-fixed, zero-shot
+    free-volume physics baseline (Cohen-Turnbull plus Freeman's
+    penetrant-size term), with only its two coefficients calibrated by
+    least squares, evaluated under the same polymer-level grouped
+    cross-validation as the main benchmark.
 
 `features_lib.py` and `label_lib.py` are shared helper modules
 (feature-engineering utilities and plot-label/formatting utilities,
