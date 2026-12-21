@@ -141,6 +141,9 @@ through the full set of figures and tables:
     penetrant-size term), with only its two coefficients calibrated by
     least squares, evaluated under the same polymer-level grouped
     cross-validation as the main benchmark.
+14. **`15_sensitivity_cone_plot.py`** — a 3D cone-spike rendering of the
+    global Sobol sensitivity indices (first-order vs. total-order),
+    pure post-processing of the already-saved Sobol sensitivity table.
 
 `features_lib.py` and `label_lib.py` are shared helper modules
 (feature-engineering utilities and plot-label/formatting utilities,
