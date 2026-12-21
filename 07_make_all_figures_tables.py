@@ -11,9 +11,9 @@ Regenerate EVERY figure and table from the already-saved analysis CSVs/JSON
    text labels next to points.
  - Full parity plots are produced for ALL 23 models (not just the top few),
    split into a classical/ensemble figure and a neural-network-family figure.
- - The old benchmark_model_comparison.png bar chart is DROPPED -- with 23
-   models a bar chart is hard to read cleanly, so that comparison is
-   reported as a table only (table_benchmark_log10.md / table_benchmark_barrer.md).
+ - The old benchmark_model_comparison.png bar chart is DROPPED -- that
+   comparison is reported as a table only (table_benchmark_log10.md /
+   table_benchmark_barrer.md).
  - Every table is written as a clean Markdown file in tables/.
 """
 import json
@@ -29,7 +29,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).parent))
 from label_lib import R2, LOG10, PRETTY, GAS_SUBSCRIPT, gas_label, clean_label, clean_value, sphere_scatter, harsh_color, sphere_legend_handles
 
-BASE = Path(__file__).resolve().parent
+BASE = Path("/glade/work/ajalali/33 - PALS-FreeVolume-GasPermeability-ML-project")
 MODELS = BASE / "models"
 FIG = BASE / "figures"
 TABLES = BASE / "tables"
@@ -57,7 +57,7 @@ def make_grid(n, panel_size=(4.5, 4)):
 BLACK = "#1a1a1a"
 # Parity-plot-specific colors (kept separate from PALETTE, which is reused for
 # unrelated bar charts elsewhere in this script -- changing PALETTE[1] would
-# have silently recolored those too). Sphere data points are blue, the
+# have silently recolored those too). Data points are blue, the
 # actual=predicted reference line is a distinct "Harsh Red" for clear
 # separation from the blue points.
 PARITY_BLUE = "#1268FB"  # "Harsh Blue"
@@ -248,14 +248,32 @@ write_md_table(lc_df, "Learning curve (sample-size scaling)", "table_learning_cu
 print("=" * 70); print("9. PARETO FRONTIER (distinct colors + legend, no text labels)"); print("=" * 70)
 pareto_df = pd.read_csv(MODELS / "pareto_complexity_timing.csv")
 fig, ax = plt.subplots(figsize=(8, 6.5))
+
+ymin, ymax = pareto_df["R2"].min() - 0.07, pareto_df["R2"].max() + 0.03
+xmin, xmax = pareto_df["train_time_s"].min() * 0.6, pareto_df["train_time_s"].max() * 1.6
+
+# The achievable accuracy-vs-cost region: for any given training-time
+# budget, the frontier gives the best R2 actually reached by any of the
+# 23 model families at or below that cost. Drawn as a genuine shaded 2D
+# region (a step boundary, not a smooth interpolation between models that
+# don't actually exist in between), matching the convention used for
+# paper 32's own Pareto-frontier figure.
+frontier = pareto_df[pareto_df["is_pareto_optimal"]].sort_values("train_time_s")
+fx = np.concatenate([[xmin], frontier["train_time_s"].values, [xmax]])
+fy = np.concatenate([[frontier["R2"].values[0]], frontier["R2"].values, [frontier["R2"].values[-1]]])
+ax.fill_between(fx, ymin, fy, step="post", color="#9ecae1", alpha=0.35, zorder=1,
+                label="Achievable region (Pareto frontier)")
+ax.step(fx, fy, where="post", color="#2166ac", lw=2.0, zorder=2)
+
 for i, (_, row) in enumerate(pareto_df.iterrows()):
     marker = "*" if row["is_pareto_optimal"] else "o"
     size = 160 if row["is_pareto_optimal"] else 70
     ax.scatter(row["train_time_s"], row["R2"], color=PALETTE[i % len(PALETTE)], marker=marker, s=size,
-              edgecolor="k", linewidth=0.4, label=clean_value(row["model"]))
+              edgecolor="k", linewidth=0.4, zorder=3, label=clean_value(row["model"]))
 ax.set_xscale("log")
 ax.set_xlabel("Training time (seconds, log scale)"); ax.set_ylabel(f"Held-out {R2}")
 ax.set_title("Pareto frontier: accuracy versus training cost\n(star = Pareto-optimal)")
+ax.set_xlim(xmin, xmax); ax.set_ylim(ymin, ymax)
 ax.legend(fontsize=7, ncol=2, loc="lower right", framealpha=0.9)
 savefig(fig, "pareto_frontier.png")
 write_md_table(pareto_df.sort_values("R2", ascending=False), "Computational complexity and Pareto frontier", "table_pareto_complexity.md")
@@ -286,9 +304,9 @@ savefig(fig, "sensitivity_elasticity.png")
 write_md_table(elast_df, "Elasticity (input perturbation analysis)", "table_elasticity.md")
 
 print("=" * 70); print("12. ABLATION -- feature groups + loss terms (table only, no figure)"); print("=" * 70)
-# Reported as tables only, not a bar-chart figure -- a handful of
-# categories each, so a sorted table conveys the same ranking with exact
-# numbers and no visual loss.
+# Report ablation results as tables only, not a bar-chart figure -- a
+# handful of categories each, so a sorted table conveys the same ranking
+# with exact numbers and no visual loss.
 abl_feat = pd.read_csv(MODELS / "ablation_feature_groups.csv").sort_values("R2", ascending=False)
 abl_loss = pd.read_csv(MODELS / "ablation_loss_terms.csv").sort_values("R2", ascending=False)
 write_md_table(abl_feat, "Feature-group ablation", "table_ablation_features.md")
@@ -355,9 +373,9 @@ savefig(fig, "bias_variance_decomposition.png")
 write_md_table(pd.DataFrame([bv]), "Bias-variance decomposition", "table_bias_variance.md")
 
 print("=" * 70); print("17. FFV METHOD BIAS (table only, no figure)"); print("=" * 70)
-# Reported as a table only, same rationale as the ablation tables above --
-# a handful of categories (FFV methods), so a sorted table conveys the
-# ranking with exact numbers with no visual loss.
+# Table only, same rationale as the ablation figures -- a handful of
+# categories (FFV methods), a sorted table conveys the ranking with exact
+# numbers with no visual loss.
 ffv_df = pd.read_csv(MODELS / "ffv_method_bias_analysis.csv").sort_values("R2", ascending=False)
 write_md_table(ffv_df, "Free-volume method bias analysis", "table_ffv_method_bias.md")
 
@@ -402,9 +420,8 @@ savefig(fig, "error_residual_histogram.png")
 write_md_table(worst_df, "Worst 20 predictions (failure-mode inspection)", "table_worst_predictions.md")
 
 print("=" * 70); print("21. DATA LEAKAGE / CONFOUNDER CHECK (table only, no figure)"); print("=" * 70)
-# Reported as a table only: a single polymer-level-vs-source-level R2
-# comparison is fully conveyed by two numbers, so a dedicated plot would
-# add no information. Both numbers are reported in table_leakage_check.md.
+# Table only -- a sorted table conveys the polymer-level vs. strict
+# paper-level R2 comparison with no visual loss.
 leak = json.loads((MODELS / "leakage_confounder_check.json").read_text())
 write_md_table(pd.DataFrame([leak]), "Data-leakage / confounder check", "table_leakage_check.md")
 
@@ -442,10 +459,8 @@ ax.set_title(f"20 worst predictions ({clean_value(log10_df.iloc[0]['model'])}, o
 savefig(fig, "worst_predictions_bar.png")
 
 print("=" * 70); print("24. DATASET COMPOSITION OVERVIEW (table only, no figure)"); print("=" * 70)
-# Standard "Table 1"-style dataset summary: per-family and per-gas row
-# counts and source counts. Reported as a sorted table only -- the same
-# counts a bar chart would show, with no visual loss, so no dedicated
-# figure is generated for this.
+# Table only -- a sorted table conveys the family/gas/source-count
+# breakdown with no visual loss.
 raw_df = pd.read_csv(BASE / "data" / "pals_permeability_MODELING_READY.csv", dtype=str, keep_default_na=False)
 fam_counts = raw_df.groupby("polymer_family").agg(
     n_rows=("polymer_family", "size"),
@@ -463,8 +478,7 @@ write_md_table(gas_counts_disp, "Dataset composition by gas", "table_dataset_gas
 
 print("=" * 70); print("25. CROSS-MODEL FEATURE-IMPORTANCE AGREEMENT (heatmaps, 2 panels)"); print("=" * 70)
 # Do different model families (tree boosting x2, tree bagging, neural
-# network) agree on which features matter? Visualizes the rank-correlation
-# and Jaccard-overlap agreement computed in
+# network) agree on which features matter? Data from
 # 09_cross_model_feature_agreement.py (run once beforehand; not retrained
 # here).
 rho_mat = pd.read_csv(MODELS / "cross_model_feature_agreement_matrix.csv", index_col=0)
