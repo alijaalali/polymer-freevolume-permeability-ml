@@ -65,7 +65,7 @@ def shadow_card(xy, w, h, fc=CARD, ec="#d6dde5", lw=1.4, radius=0.22, zorder=2):
     ax.add_patch(p)
 
 
-def header_strip(xy, w, color, title, fontsize=12.0):
+def header_strip(xy, w, color, title, fontsize=13.5):
     x, y = xy
     p = FancyBboxPatch((x, y), w, 0.64, boxstyle="round,pad=0,rounding_size=0.22",
                         linewidth=0, facecolor=color, zorder=3)
@@ -113,9 +113,9 @@ def fidelity_bars(center, w, h, values, labels, colors, zorder=6, fmt="{:.2f}"):
         ax.add_patch(Rectangle((bx2, base), bw, bh, facecolor=col, edgecolor="white",
                                 linewidth=1.0, zorder=zorder))
         ax.text(bx2 + bw / 2, base + bh + 0.1, fmt.format(v), ha="center", va="bottom",
-                fontsize=7.8, fontweight="bold", color=INK, zorder=zorder + 1)
+                fontsize=9.0, fontweight="bold", color=INK, zorder=zorder + 1)
         ax.text(bx2 + bw / 2, base - 0.14, lab, ha="center", va="top",
-                fontsize=7.3, fontweight="bold", color=INK, zorder=zorder + 1, linespacing=1.2)
+                fontsize=8.5, fontweight="bold", color=INK, zorder=zorder + 1, linespacing=1.2)
 
 
 def donut(center, radius, frac, color, zorder=6, label_fs=11.0):
@@ -144,7 +144,7 @@ def positron_icon(center, scale, zorder=6):
                     arrowprops=dict(arrowstyle="-|>", color=RED2, lw=2.2,
                                      shrinkA=2, shrinkB=0), zorder=zorder + 2)
     ax.text(cx, cy - scale * 1.55, r"$o$-Ps $\rightarrow 2\gamma$", ha="center",
-            va="center", fontsize=8.0, color=GRAY, style="italic", zorder=zorder + 2)
+            va="center", fontsize=9.2, color=GRAY, style="italic", zorder=zorder + 2)
 
 
 def gas_molecule_row(center, scale, zorder=6):
@@ -160,8 +160,8 @@ def gas_molecule_row(center, scale, zorder=6):
     for x, lab in zip(xs, labels):
         ax.add_patch(Circle((cx + x, cy), radius, facecolor=TEAL2,
                              edgecolor="white", linewidth=1.1, zorder=zorder))
-        ax.text(cx + x, cy, lab, ha="center", va="center", fontsize=6.6,
-                color="white", fontweight="bold", zorder=zorder + 1)
+        ax.text(cx + x, cy, lab, ha="center", va="center", fontsize=7.6,
+                color="black", fontweight="bold", zorder=zorder + 1)
 
 
 def network_icon(center, scale, zorder=6):
@@ -235,11 +235,11 @@ header_strip((p1x, py + ph - 0.64), pw, NAVY, "INPUT: LITERATURE-COMPILED PALS D
 positron_icon((p1x + pw / 2, py + 8.35), 0.62)
 ax.text(p1x + pw / 2, py + 6.95,
         "423 measurements, 115 polymer/source/\natmosphere combinations, 20 source papers",
-        ha="center", va="center", fontsize=9.0, color=GRAY, style="italic", linespacing=1.3)
+        ha="center", va="center", fontsize=10.3, color=GRAY, style="italic", linespacing=1.3)
 
 divider((p1x + 0.4, py + 6.35), pw - 0.8)
 ax.text(p1x + pw / 2, py + 6.0, "14 polymer families, 8 permeant gases",
-        ha="center", fontsize=9.0, color=INK, fontweight="bold")
+        ha="center", fontsize=10.3, color=INK, fontweight="bold")
 gas_molecule_row((p1x + pw / 2, py + 5.25), 1.0)
 
 divider((p1x + 0.4, py + 4.55), pw - 0.8)
@@ -247,7 +247,7 @@ ax.text(p1x + pw / 2, py + 4.05,
         "Each record pairs PALS free-volume observables\n"
         r"($\tau_3$, $I_3$, $R_3$, FFV) with a measured gas"
         "\npermeability and its measurement protocol",
-        ha="center", va="center", fontsize=8.1, color=GRAY, linespacing=1.4)
+        ha="center", va="center", fontsize=9.4, color=GRAY, linespacing=1.4)
 
 divider((p1x + 0.4, py + 3.55), pw - 0.8)
 inset_image(p1x + pw / 2, py + 2.10, 3.63, 2.60, "figures/_crop_cumerror.png")
@@ -259,11 +259,11 @@ header_strip((p2x, py + ph - 0.64), pw, TEAL, "METHOD: A 23-MODEL ML BENCHMARK")
 network_icon((p2x + pw / 2, py + 8.3), 0.85)
 ax.text(p2x + pw / 2, py + 6.95,
         "18 classical/ensemble + 5 neural-network families,\nunder polymer-level grouped 5-fold CV",
-        ha="center", va="center", fontsize=8.6, color=GRAY, style="italic", linespacing=1.3)
+        ha="center", va="center", fontsize=9.9, color=GRAY, style="italic", linespacing=1.3)
 
 divider((p2x + 0.4, py + 6.35), pw - 0.8)
 ax.text(p2x + pw / 2, py + 6.0, r"Benchmark $R^2$ ($\log_{10}$ Barrer scale)",
-        ha="center", fontsize=9.0, color=INK, fontweight="bold")
+        ha="center", fontsize=10.3, color=INK, fontweight="bold")
 fidelity_bars((p2x + pw / 2, py + 4.6), pw - 0.9, 1.3,
               [0.945, 0.944, 0.942, 0.941],
               ["DeepEns.", "CatBoost", "XGBoost", "LightGBM"],
@@ -277,20 +277,20 @@ shadow_card((p3x, py), pw, ph)
 header_strip((p3x, py + ph - 0.64), pw, GOLD, "DISCOVERY: FREE VOLUME PREDICTS PERMEABILITY")
 
 ax.text(p3x + pw / 2, py + 8.3, "Top attributed descriptors (SHAP)",
-        ha="center", fontsize=9.0, color=INK, fontweight="bold")
-donut((p3x + pw / 2 - pw * 0.27, py + 7.0), 0.58, 0.48, GOLD2, label_fs=10.5)
-donut((p3x + pw / 2 + pw * 0.27, py + 7.0), 0.58, 0.34, TEAL2, label_fs=10.5)
+        ha="center", fontsize=10.3, color=INK, fontweight="bold")
+donut((p3x + pw / 2 - pw * 0.27, py + 7.0), 0.58, 0.48, GOLD2, label_fs=12.0)
+donut((p3x + pw / 2 + pw * 0.27, py + 7.0), 0.58, 0.34, TEAL2, label_fs=12.0)
 ax.text(p3x + pw / 2 - pw * 0.27, py + 6.1, "gas kinetic\ndiameter", ha="center", va="top",
-        fontsize=7.6, color=GRAY, linespacing=1.2)
+        fontsize=8.8, color=GRAY, linespacing=1.2)
 ax.text(p3x + pw / 2 + pw * 0.27, py + 6.1, "polymer family\n(PIM)", ha="center", va="top",
-        fontsize=7.6, color=GRAY, linespacing=1.2)
+        fontsize=8.8, color=GRAY, linespacing=1.2)
 
 divider((p3x + 0.4, py + 5.45), pw - 0.8)
 ax.text(p3x + pw / 2, py + 5.1, r"PALS observables $\tau_3$, $R_3$, FFV",
-        ha="center", fontsize=8.8, color=INK, fontweight="bold")
+        ha="center", fontsize=10.1, color=INK, fontweight="bold")
 ax.text(p3x + pw / 2, py + 4.45,
         "rank consistently among the next most\ninfluential features across CatBoost,\nXGBoost, and RandomForest (Spearman ρ 0.63-0.74)",
-        ha="center", va="center", fontsize=7.9, color=GRAY, linespacing=1.4)
+        ha="center", va="center", fontsize=9.1, color=GRAY, linespacing=1.4)
 
 divider((p3x + 0.4, py + 3.45), pw - 0.8)
 inset_image(p3x + pw / 2, py + 2.03, 3.28, 2.55, "figures/_crop_elasticity.png")
