@@ -144,6 +144,9 @@ through the full set of figures and tables:
 14. **`15_sensitivity_cone_plot.py`** — a 3D cone-spike rendering of the
     global Sobol sensitivity indices (first-order vs. total-order),
     pure post-processing of the already-saved Sobol sensitivity table.
+15. **`16_final_graphical_abstract.py`** — a third, more compact
+    graphical-abstract layout, embedding a real cropped inset of a
+    supporting figure directly into each card.
 
 `features_lib.py` and `label_lib.py` are shared helper modules
 (feature-engineering utilities and plot-label/formatting utilities,
