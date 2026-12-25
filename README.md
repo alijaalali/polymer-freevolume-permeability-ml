@@ -51,6 +51,8 @@ it.
 | `pals_permeability_BROAD_any_method.csv` | 484 | Filtered to rows with any free-volume descriptor (PALS, Bondi, BET, or simulation) and a real gas permeability value. |
 | `pals_permeability_MODELING_READY.csv` | 423 | `pals_permeability_STRICT_ALL.csv` after cleaning, categorical normalization, missing-value flagging, and feature engineering (65 columns). Used directly by the modeling scripts. |
 | `pals_permeability_BROAD_MODELING_READY.csv` | 484 | Same processing applied to the broad dataset. |
+| `pals_permeability_MODELING_READY_with_ids.csv` | 423 | `pals_permeability_MODELING_READY.csv` with 5 additional sample-identity columns appended (`canonical_polymer_id`, `polymer_sample_id`, `source_pub_lab_id`, `measurement_condition_id`, `observation_id`), produced by `17_dataset_id_hierarchy.py`. |
+| `pals_permeability_MODELING_READY_with_gas_descriptors.csv` | 423 | `pals_permeability_MODELING_READY.csv` with 7 additional published gas-constant columns appended (critical temperature, polarizability, Lennard-Jones parameters, molar mass, acentric factor, condensability), produced by `19_gas_descriptors.py`. |
 
 Each row carries full numeric provenance (original reported values,
 parsed numeric values, and a flag for any value that required manual
@@ -136,17 +138,77 @@ through the full set of figures and tables:
 12. **`13_shap_interaction_heatmap.py`** — SHAP pairwise feature-
     interaction-value heatmap for the top-10 features, CatBoost (the
     one model family here with a native interaction decomposition).
-13. **`14_physics_baseline.py`** — a literature-fixed, zero-shot
-    free-volume physics baseline (Cohen-Turnbull plus Freeman's
-    penetrant-size term), with only its two coefficients calibrated by
-    least squares, evaluated under the same polymer-level grouped
-    cross-validation as the main benchmark.
+13. **`14_physics_baseline.py`** — a physics-inspired parametric
+    free-volume baseline (Cohen-Turnbull plus Freeman's penetrant-size
+    term), with only its two coefficients calibrated by least squares,
+    evaluated under the same polymer-level grouped cross-validation as
+    the main benchmark.
 14. **`15_sensitivity_cone_plot.py`** — a 3D cone-spike rendering of the
     global Sobol sensitivity indices (first-order vs. total-order),
     pure post-processing of the already-saved Sobol sensitivity table.
 15. **`16_final_graphical_abstract.py`** — a third, more compact
     graphical-abstract layout, embedding a real cropped inset of a
     supporting figure directly into each card.
+16. **`17_dataset_id_hierarchy.py`** — builds an explicit 5-level
+    sample-identity hierarchy for the strict dataset (chemical-structure
+    identity, physical sample/treatment state, source publication,
+    measurement condition, and individual observation), so every
+    cross-validation grouping choice can be checked against a documented
+    identity model, including a check for any chemically identical
+    polymer reported across more than one source publication. Writes
+    `data/pals_permeability_MODELING_READY_with_ids.csv`.
+17. **`19_gas_descriptors.py`** — adds a set of published physical-
+    constant gas descriptors (critical temperature, polarizability,
+    Lennard-Jones parameters, molar mass, acentric factor, and a
+    per-row condensability proxy) for the 8 gases in the dataset, drawn
+    from standard reference tables, and checks whether adding them
+    changes a CatBoost holdout fit. Writes
+    `data/pals_permeability_MODELING_READY_with_gas_descriptors.csv`.
+18. **`20_pals_descriptor_correlation.py`** — correlation/dependency
+    analysis across the 7 numeric PALS observables (Pearson and
+    Spearman matrices), a classification of which PALS/FFV quantities
+    are independently measured versus derived, grouped-vs-individual
+    SHAP importance for the physically dependent PALS cluster, a
+    Tao-Eldrup-consistent joint perturbation-sensitivity check, and a
+    confirmation of what the project's Sobol-style sensitivity code
+    actually computes (a resampling-based approximation, not a full
+    Sobol decomposition).
+19. **`21_baseline_ladder.py`** — a fair-comparison baseline ladder:
+    six rungs of increasing feature complexity (gas identity only,
+    gas descriptors plus polymer family, the physics baseline, PALS
+    descriptors alone, PALS plus chemistry, and the full feature set),
+    all refit on an identical common row subset under the same
+    polymer-level and paper-level grouped cross-validation used
+    elsewhere in the project.
+20. **`22_barrer_scale_metrics.py`** — rescales the cached
+    out-of-fold predictions to the Barrer scale and recomputes error
+    metrics there, adds MAPE/SMAPE and drops MASE (not meaningful for
+    this cross-sectional dataset), computes a geometric-mean
+    multiplicative error factor and factor-of-2/3/10 accuracy for the
+    best model, and adds a paper-grouped cross-validation refit with a
+    source-level cluster-bootstrap confidence interval.
+21. **`23_reproducibility_table.py`** — a full reproducibility table
+    for every benchmarked model family: missing-value handling,
+    feature scaling, categorical encoding, exact fixed hyperparameters,
+    random seeds, neural-network training details, and software
+    versions, read directly from the benchmark script's own code.
+22. **`24_nested_cv.py`** — a proper nested grouped cross-validation
+    (an inner GroupKFold selecting hyperparameters from a small fixed
+    grid, computed strictly within each outer training fold) for the
+    top competing model families, plus a paired source-paper
+    cluster-bootstrap comparison between them.
+23. **`25_uq_calibration.py`** — an empirical calibration check for
+    the deep-ensemble's epistemic-uncertainty estimate: per-member
+    predictions are re-derived, Gaussian prediction intervals are
+    built from the ensemble mean and spread, and empirical coverage is
+    compared against nominal coverage across two grouping protocols.
+24. **`26_applicability_domain_v2.py`** — extends the existing
+    Williams-leverage applicability-domain diagnostic with a
+    code-correctness audit plus three new per-row out-of-distribution
+    signals computed under genuine leave-group-out cross-validation
+    (nearest-training-distance, k-nearest-neighbor distance, and
+    deep-ensemble disagreement), combined into one flag table with
+    pairwise Spearman correlations between all signals.
 
 `features_lib.py` and `label_lib.py` are shared helper modules
 (feature-engineering utilities and plot-label/formatting utilities,

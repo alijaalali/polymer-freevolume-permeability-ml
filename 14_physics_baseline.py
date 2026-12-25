@@ -1,7 +1,7 @@
 """
-Physics/empirical-heuristic baseline: a literature-fixed free-volume
-gas-transport model, evaluated under the same polymer-level grouped
-5-fold cross-validation as the main benchmark, with only its
+Physics/empirical-heuristic baseline: a literature-fixed
+free-volume gas-transport model, evaluated under the same polymer-level
+grouped 5-fold cross-validation as the main benchmark, with only its
 coefficients calibrated by ordinary least squares -- the functional FORM
 is fixed from two well-established results, not fit to this dataset:
 
@@ -10,7 +10,8 @@ is fixed from two well-established results, not fit to this dataset:
       fractional free volume, log(P) ~ -B/FFV.
   (2) Freeman's combined free-volume/penetrant-size model (Macromolecules
       1999, 32, 375): permeability through a glassy polymer also depends
-      on penetrant size, log(P) ~ -C*d_gas^2/FFV.
+      on penetrant size, log(P) ~ -C*d_gas^2/FFV, since a larger
+      penetrant needs a larger free-volume element to hop through.
 
 Only two coefficients (the free-volume term's amplitude and the
 intercept) are calibrated per fold; the two physics terms themselves
@@ -45,7 +46,8 @@ ffv_fraction = pd.to_numeric(df_full["FFV_percent_value"], errors="coerce").to_n
 d_gas = pd.to_numeric(df_full["gas_kinetic_diameter_A"], errors="coerce").to_numpy(float)
 
 valid = ~np.isnan(ffv_fraction) & ~np.isnan(d_gas) & (ffv_fraction > 0)
-print(f"Usable rows for physics baseline: {valid.sum()} / {len(df_full)}")
+print(f"Usable rows for physics baseline: {valid.sum()} / {len(df_full)} "
+      f"({len(df_full) - valid.sum()} missing FFV or gas diameter)")
 
 X_phys = np.column_stack([1.0 / ffv_fraction[valid], (d_gas[valid] ** 2) / ffv_fraction[valid]])
 y_v = y[valid]
@@ -68,6 +70,10 @@ print(f"Physics baseline (Cohen-Turnbull + Freeman penetrant-size term), "
       f"polymer-level grouped 5-fold CV, n={valid.sum()}:")
 print(f"  R2={r2:.3f}, MAE={mae:.3f}, RMSE={rmse:.3f} (log10-Barrer scale)")
 
+reg_full = LinearRegression().fit(X_phys, y_v)
+print(f"  Full-data fit coefficients: 1/FFV = {reg_full.coef_[0]:.4f}, "
+      f"d_gas^2/FFV = {reg_full.coef_[1]:.5f}, intercept = {reg_full.intercept_:.4f}")
+
 pd.DataFrame([{
     "model": "Physics baseline (Cohen-Turnbull + Freeman)",
     "R2": r2, "MAE": mae, "RMSE": rmse, "n": int(valid.sum()),
@@ -81,7 +87,7 @@ ax.plot(lims, lims, "k--", lw=1)
 ax.set_xlim(lims); ax.set_ylim(lims)
 ax.set_xlabel(f"Measured {LOG10} permeability (Barrer)")
 ax.set_ylabel(f"Physics-baseline predicted {LOG10} permeability (Barrer)")
-ax.set_title(f"Zero-shot free-volume physics baseline\n({R2}={r2:.2f}, out-of-fold, polymer-level grouped CV, $n$={int(valid.sum())})")
+ax.set_title(f"Physics-inspired parametric free-volume baseline\n({R2}={r2:.2f}, out-of-fold, polymer-level grouped CV, $n$={int(valid.sum())})")
 fig.tight_layout()
 fig.savefig(FIG_DIR / "physics_baseline_parity.png", dpi=200, bbox_inches="tight")
 print("saved figures/physics_baseline_parity.png")
